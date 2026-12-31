@@ -1,0 +1,1811 @@
+/* ==============================================================
+   RONIE · PORTFOLIO · STYLES
+   --------------------------------------------------------------
+   How this file is organised:
+     0. SETTINGS        ← change colours, fonts, sizes, timings here
+     1. Basics
+     2. Theme button
+     3. Navbar
+     4. Banner
+     5. Work (board + cards + filters)
+     5b. Beat grid (after Work)
+     6. About
+     6b. Tools I use
+     7. Services
+     8. Contact
+     9. Footer
+    10. Video popup
+    11. Scroll animations
+    12. Phone & tablet layout
+    13. Reduced motion
+
+   About sizes: everything uses % / vw / vh / em so it scales with
+   the screen.  1vw = 1% of the screen width, 1vh = 1% of the screen
+   height.  Text uses clamp(smallest, preferred, largest) so it never
+   gets too tiny on phones or too huge on big monitors.
+   ============================================================== */
+
+
+/* ==============================================================
+   0. SETTINGS
+   ============================================================== */
+:root {
+  /* ---- Light theme colours ---- */
+  --bg: #ececec;                 /* page background */
+  --text: #141414;               /* main text */
+  --muted: #6b6b6b;              /* grey secondary text */
+  --line: rgba(20, 20, 20, 0.14);/* thin divider lines */
+  --accent: #e5242f;             /* red: play icon, About highlight, footer light */
+  --accent-2: #2450ff;           /* blue: glows, tags */
+
+  /* ✏️ Gradients used on coloured text (light → medium) */
+  --blue-1: #5b9bff;             /* light blue */
+  --blue-2: #2450ff;             /* medium blue */
+  --red-1: #ff6b6b;              /* light red */
+  --red-2: #d4111f;              /* deep red */
+  --grad-blue: linear-gradient(90deg, var(--blue-1), var(--blue-2), var(--blue-1));
+  --grad-red: linear-gradient(90deg, var(--red-1), var(--red-2), var(--red-1));
+  --grad-speed: 3s;              /* how fast the text gradients slide */
+  --ring-speed: 6s;              /* how slowly the shimmer moves along the tool icon borders */
+
+  /* Beat grid (section after Work) */
+  --beat-cell: #dfe3ec;          /* resting pad colour */
+  --beat-rail: #d2d8e4;          /* thin lines between the rows */
+  --beat-playhead: brightness(0.93); /* how the playhead column is highlighted */
+  --thumb-bg: #d6d6d6;           /* shown while a thumbnail loads */
+  --hero-bg: #1c1c1e;            /* banner colour if no showreel yet */
+  --footer-name-color: #c9c9c9;  /* big footer name */
+  --footer-light: #141414;       /* colour the round light reveals on the footer name */
+  --twitter-color: #141414;
+
+  /* Navbar + theme button glass */
+  --nav-glass: rgba(255, 255, 255, 0.16);           /* resting, over banner */
+  --nav-glass-page: rgba(236, 236, 236, 0.6);       /* resting, over page */
+  --nav-glass-scrolling: rgba(255, 255, 255, 0.85); /* while scrolling */
+  --nav-border: rgba(20, 20, 20, 0.08);
+  --glow-blue: rgba(36, 80, 255, 0.55); /* glow behind the current navbar link */
+  --glow-red: rgba(229, 36, 47, 0.5);   /* glow behind the active filter */
+
+  /* ---- Fonts ---- */
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* ---- Layout ---- */
+  --side-space: 4%;              /* empty space on the left/right of sections */
+  --board-columns: 4;            /* columns in the video board on desktop */
+  --board-gap: 1.6%;             /* space between board columns */
+  --corner: 0.4vw;               /* roundness of thumbnails */
+
+  /* ---- Animation timings ---- */
+  --name-delay: 0.5s;            /* wait before the banner name appears */
+  --letter-stagger: 0.08s;       /* gap between each letter of the banner name */
+  --reveal-time: 1s;             /* how long scroll animations take */
+  --hover-time: 0.35s;           /* how fast hover effects happen */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);        /* smooth, fast-then-slow */
+  --ease-heavy: cubic-bezier(0.7, 0, 0.12, 1);  /* slow start, heavy landing (footer) */
+
+  /* ---- Footer name ---- */
+  --footer-name-visible: 0.64em; /* how much of the footer name shows before it's cut off (0.88em = full letters) */
+  --footer-name-weight: 400;     /* 300 = thin, 400 = regular, 600 = bold */
+}
+
+/* ---- Dark theme colours (only what changes) ---- */
+[data-theme="dark"] {
+  --bg: #0e0e0f;
+  --text: #ededed;
+  --muted: #8c8c8c;
+  --line: rgba(255, 255, 255, 0.12);
+  --accent: #ff4545;
+  --accent-2: #5f86ff;
+  --blue-1: #a8c8ff;
+  --blue-2: #4f7dff;
+  --red-1: #ff9b9b;
+  --red-2: #ff3030;
+  --beat-cell: #10172a;
+  --beat-rail: #19223a;
+  --beat-playhead: brightness(1.18);
+  --thumb-bg: #232325;
+  --hero-bg: #161618;
+  --footer-name-color: #3a3a3c;
+  --footer-light: #f5f5f5;
+  --twitter-color: #ffffff;
+
+  --nav-glass-page: rgba(20, 20, 22, 0.6);
+  --nav-glass-scrolling: rgba(44, 44, 46, 0.88);
+  --nav-border: rgba(255, 255, 255, 0.1);
+  --glow-blue: rgba(111, 140, 255, 0.7);
+  --glow-red: rgba(255, 69, 69, 0.6);
+}
+
+
+
+/* ==============================================================
+   1. BASICS
+   ============================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Smooth scrolling (Lenis library, set up in script.js) */
+html.lenis,
+html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background-color 0.5s, color 0.5s;
+}
+
+body.no-scroll {
+  overflow: hidden;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* Stops the fixed navbar covering section tops when you jump to them */
+section,
+header {
+  scroll-margin-top: 10vh;
+}
+
+/* Small grey uppercase label used above headings */
+.label {
+  font-size: clamp(10px, 0.75vw, 12px);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+}
+
+
+/* ==============================================================
+   2. THEME BUTTON
+   ============================================================== */
+/* Floating round button, bottom-right */
+.theme-toggle {
+  position: fixed;
+  right: 2.5%;
+  bottom: 4vh;
+  z-index: 55;
+  width: clamp(40px, 3.2vw, 52px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  background: var(--nav-glass-page);
+  border: 1px solid var(--nav-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 0.6vh 2.4vh rgba(0, 0, 0, 0.12);
+  opacity: 0;
+  transform: scale(0.6);
+  animation: pop-in 0.8s var(--ease) 1.6s forwards;
+  transition: background-color 0.4s, color 0.4s;
+}
+
+.theme-toggle svg {
+  width: 44%;
+  height: 44%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  transition: transform 0.6s var(--ease);
+}
+
+.theme-toggle:hover svg {
+  transform: rotate(40deg) scale(1.1);
+}
+
+.theme-toggle .icon-moon { fill: currentColor; stroke: none; }
+.theme-toggle .icon-sun  { display: none; }
+[data-theme="dark"] .theme-toggle .icon-sun  { display: block; }
+[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+@keyframes pop-in {
+  to { opacity: 1; transform: none; }
+}
+
+/* Theme change: the new theme spreads out in a circle from the button
+   (browsers that support it; others just switch instantly) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+
+/* ==============================================================
+   3. NAVBAR
+   ============================================================== */
+.nav {
+  position: fixed;
+  top: 2.4vh;
+  left: 3%;             /* ✏️ navbar length: width = 100% - 2 × left */
+  width: 94%;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9vh 2.2% 0.9vh 0.7%;
+  border-radius: 999px;
+  background: var(--nav-glass);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #fff; /* white while over the banner */
+  transform: translateY(-160%);
+  animation: nav-drop 1s var(--ease) 0.2s forwards;
+  transition: background-color 0.4s var(--ease), border-color 0.4s, color 0.4s,
+              opacity 0.35s ease, translate 0.5s var(--ease);
+}
+
+@keyframes nav-drop {
+  to { transform: none; }
+}
+
+/* After you scroll past the banner */
+.nav.is-on-page {
+  background: var(--nav-glass-page);
+  border-color: var(--nav-border);
+  color: var(--text);
+}
+
+/* While the page is scrolling: brighter glass */
+/* While the page is scrolling the navbar almost disappears: it fades
+   out and slides up a little, then comes back when scrolling stops */
+.nav.is-scrolling {
+  opacity: 0.08;
+  translate: 0 -35%;
+}
+
+.nav-links {
+  display: flex;
+  gap: 3vw;
+  list-style: none;
+}
+
+.nav-links a {
+  position: relative;
+  display: inline-block;
+  font-size: clamp(12px, 0.95vw, 15px);
+  font-weight: 500;
+  transition: transform var(--hover-time) var(--ease), color 0.5s, text-shadow 0.5s;
+}
+
+.nav-links a:hover {
+  transform: translateY(-8%);
+  text-shadow: 0 0 0.8em currentColor;
+}
+
+/* The link for the section you're on glows softly in blue */
+.nav-links a.is-current {
+  color: var(--accent-2);
+  text-shadow: 0 0 0.5em var(--glow-blue), 0 0 1.4em var(--glow-blue);
+}
+
+
+/* Round logo video (left side) */
+.logo {
+  position: relative;
+  width: clamp(32px, 2.8vw, 44px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #1d1d1f;
+  transition: transform 0.5s var(--ease);
+}
+
+.logo:hover {
+  transform: scale(1.1) rotate(-8deg);
+}
+
+.logo-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Shown only until assets/logo/logo.mp4 exists */
+.logo-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 600;
+  font-size: clamp(13px, 1.1vw, 17px);
+}
+
+.logo.has-video .logo-fallback {
+  display: none;
+}
+
+
+/* ==============================================================
+   4. BANNER
+   ============================================================== */
+.hero {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 100vh;
+  overflow: hidden;
+  background: var(--hero-bg);
+}
+
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.12);
+  transition: opacity 1.4s ease, transform 2.4s var(--ease);
+  will-change: transform;
+}
+
+/* Fades in and settles from a slight zoom once it starts playing */
+.hero-video.is-ready {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hero-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #fff;
+  will-change: transform, opacity;
+}
+
+/* The name: letters slide up from behind an invisible line while
+   the spacing between them tightens */
+.hero-name {
+  font-size: clamp(56px, 11vw, 200px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.25em;
+  animation: name-tighten 2s var(--ease) var(--name-delay) forwards;
+}
+
+@keyframes name-tighten {
+  to { letter-spacing: -0.045em; }
+}
+
+/* Each letter sits in a box that hides it until it slides up */
+.hero-name .letter-box {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0 0.02em 0.06em;
+  vertical-align: top;
+  will-change: transform;
+}
+
+.hero-name .letter {
+  display: inline-block;
+  transform: translateY(105%) rotate(8deg);
+  transform-origin: left bottom;
+  animation: letter-rise 1.3s var(--ease) forwards;
+  animation-delay: calc(var(--name-delay) + var(--i) * var(--letter-stagger));
+}
+
+@keyframes letter-rise {
+  to { transform: none; }
+}
+
+/* "PORTFOLIO": spreads apart and fades in after the name */
+.hero-subtitle {
+  margin-top: 2.2vh;
+  font-size: clamp(10px, 0.85vw, 13px);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: subtitle-in 1.6s var(--ease) forwards;
+  animation-delay: calc(var(--name-delay) + 0.9s);
+}
+
+@keyframes subtitle-in {
+  to { opacity: 0.8; letter-spacing: 0.55em; padding-left: 0.55em; }
+}
+
+@keyframes fade-in {
+  to { opacity: 1; }
+}
+
+
+/* ==============================================================
+   5. WORK
+   ============================================================== */
+.work {
+  padding: 14vh var(--side-space) 8vh;
+}
+
+.work-head {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 3vh 4%;
+}
+
+.work-title {
+  margin-top: 1.6vh;
+  font-size: clamp(28px, 3.4vw, 54px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.work-lede {
+  margin-top: 1.4vh;
+  font-size: clamp(13px, 1vw, 16px);
+  color: var(--muted);
+}
+
+/* Filter buttons: the active one turns blue and glows */
+.filters {
+  position: relative;
+  display: flex;
+  gap: 2.4vw;
+}
+
+.filter {
+  position: relative;
+  padding: 0.6vh 0;
+  font-size: clamp(12px, 0.95vw, 15px);
+  font-weight: 500;
+  color: var(--muted);
+  transition: color var(--hover-time);
+}
+
+.filter:hover {
+  color: var(--text);
+}
+
+.filter.is-active {
+  color: var(--accent-2);
+  text-shadow: 0 0 0.5em var(--glow-blue), 0 0 1.4em var(--glow-blue);
+}
+
+/* Pinterest-style board: cards flow down in columns */
+.board {
+  margin-top: 4vh;
+  columns: var(--board-columns);
+  column-gap: var(--board-gap);
+}
+
+.card {
+  break-inside: avoid;
+  margin-bottom: 5%;
+  cursor: pointer;
+  outline: none;
+}
+
+.card-thumb {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--corner);
+  background: var(--thumb-bg);
+  transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.5s var(--ease);
+}
+
+.card-thumb img {
+  width: 100%;
+  height: auto;
+  transition: transform 0.8s var(--ease);
+}
+
+/* Dark layer that appears on hover */
+.card-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  transition: opacity var(--hover-time);
+}
+
+.card-duration {
+  position: absolute;
+  right: 3%;
+  bottom: 4%;
+  z-index: 1;
+  padding: 0.45em 0.6em;
+  border-radius: 0.3em;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: clamp(9px, 0.7vw, 11px);
+  font-weight: 500;
+}
+
+.card-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.9em 1.3em;
+  border-radius: 999px;
+  background: #fff;
+  color: #141414;
+  font-size: clamp(11px, 0.85vw, 13px);
+  font-weight: 500;
+  opacity: 0;
+  transform: translate(-50%, -30%) scale(0.8);
+  transition: opacity var(--hover-time), transform 0.5s var(--ease);
+}
+
+.card-play::before {
+  content: "";
+  border-left: 0.65em solid var(--accent);
+  border-top: 0.4em solid transparent;
+  border-bottom: 0.4em solid transparent;
+}
+
+.card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4%;
+  margin-top: 1.3vh;
+}
+
+.card-title {
+  font-size: clamp(13px, 1vw, 16px);
+  font-weight: 500;
+  transition: color var(--hover-time), transform var(--hover-time) var(--ease);
+}
+
+.card.is-active .card-title {
+  transform: translateX(3%);
+}
+
+/* The category label under each video is hidden; the popup still
+   reads it to show the category above the video title */
+.card-tag {
+  display: none;
+  font-size: clamp(10px, 0.75vw, 12px);
+  color: var(--accent-2);
+  white-space: nowrap;
+}
+
+/* Hover (and keyboard focus) */
+.card:hover .card-thumb img,
+.card:focus-visible .card-thumb img { transform: scale(1.06); }
+.card:hover .card-thumb::after,
+.card:focus-visible .card-thumb::after { opacity: 1; }
+.card:hover .card-play,
+.card:focus-visible .card-play { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.card:hover .card-title,
+.card:focus-visible .card-title { color: var(--accent-2); transform: translateX(3%); }
+
+
+
+
+
+/* ==============================================================
+   5b. BEAT GRID
+   A full-width band of tall pads (like a beat maker) that light up
+   in rhythm. script.js builds the pads and plays the pattern.
+   ============================================================== */
+.beat {
+  padding-top: 10vh;
+}
+
+.beat-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9vw;
+}
+
+.beat-rail {
+  height: 0.3vw;
+  min-height: 2px;
+  background: var(--beat-rail);
+}
+
+.beat-row {
+  display: grid;
+  grid-template-columns: repeat(var(--beat-cols, 16), 1fr);
+  gap: 1.1vw;
+  padding: 0 0.55vw;
+}
+
+/* Each row lights up in its own gradient (top colour → bottom colour) */
+.beat-row:nth-of-type(2) { --row-color: var(--blue-1); --row-top: var(--blue-1); --row-bottom: color-mix(in srgb, var(--blue-1) 40%, var(--blue-2)); }
+.beat-row:nth-of-type(4) { --row-color: var(--blue-2); --row-top: color-mix(in srgb, var(--blue-1) 55%, var(--blue-2)); --row-bottom: var(--blue-2); }
+.beat-row:nth-of-type(6) { --row-color: var(--red-2); --row-top: var(--red-1); --row-bottom: var(--red-2); }
+
+.beat-cell {
+  position: relative;
+  aspect-ratio: 0.58;          /* ✏️ pad shape: tall rectangles (lower = taller) */
+  border-radius: 0.6vw;
+  background-color: var(--beat-cell);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--row-color) 12%, transparent);
+  cursor: pointer;
+  transition: box-shadow 1.8s ease-out, filter 0.4s ease-out, transform 0.3s var(--ease);
+}
+
+.beat-cell:hover {
+  filter: brightness(1.35);
+  transition-duration: 1.8s, 0.2s, 0.3s;
+}
+
+/* The lit colour: a gradient layer that fades in and out */
+.beat-cell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--row-top), var(--row-bottom));
+  opacity: 0;
+  transition: opacity 1.8s ease-out;
+}
+
+/* A pad being "played": gradient + glow around it */
+.beat-cell.is-on {
+  box-shadow:
+    0 0 1.4vw color-mix(in srgb, var(--row-color) 70%, transparent),
+    0 0 3.6vw color-mix(in srgb, var(--row-color) 40%, transparent);
+  transition-duration: 0.05s;
+}
+
+.beat-cell.is-on::after {
+  opacity: 1;
+  transition-duration: 0.05s;
+}
+
+/* A softer glow somewhere on the grid */
+.beat-cell.is-ghost {
+  box-shadow: 0 0 1.8vw color-mix(in srgb, var(--row-color) 35%, transparent);
+  transition-duration: 0.2s;
+}
+
+.beat-cell.is-ghost::after {
+  opacity: 0.5;
+  transition-duration: 0.2s;
+}
+
+/* A pad you clicked: lit with its row's gradient and glowing for a few
+   seconds (beatPickTime in script.js), then it goes back to normal */
+.beat-cell.is-picked {
+  box-shadow:
+    0 0 1.4vw color-mix(in srgb, var(--row-color) 75%, transparent),
+    0 0 3.6vw color-mix(in srgb, var(--row-color) 45%, transparent);
+  animation: pad-glow 2.4s ease-in-out infinite;
+  transition-duration: 0.15s;
+}
+
+.beat-cell.is-picked::after {
+  opacity: 1;
+  transition-duration: 0.15s;
+}
+
+/* Little press bounce when you click a pad */
+.beat-cell.is-pressed {
+  animation: pad-press 0.45s var(--ease);
+}
+
+.beat-cell.is-picked.is-pressed {
+  animation: pad-press 0.45s var(--ease), pad-glow 2.4s ease-in-out 0.45s infinite;
+}
+
+@keyframes pad-press {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(0.88); }
+  70%  { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+/* A picked pad gently breathes */
+@keyframes pad-glow {
+  0%, 100% { filter: brightness(1); }
+  50%      { filter: brightness(1.25); }
+}
+
+/* The column the playhead is on is slightly brighter */
+.beat-cell.is-col {
+  filter: var(--beat-playhead);
+  transition-duration: 0.1s;
+}
+
+/* Pads cascade in when the band scrolls into view */
+.beat-grid.is-visible .beat-cell {
+  animation: pad-in 0.7s var(--ease) backwards;
+  animation-delay: calc(var(--c) * 25ms + var(--r) * 90ms);
+}
+
+@keyframes pad-in {
+  from { opacity: 0; transform: scaleY(0.4); }
+}
+
+
+/* ==============================================================
+   6. ABOUT
+   ============================================================== */
+.about {
+  padding: 12vh var(--side-space) 0;
+  text-align: center;
+}
+
+.about-title {
+  margin-top: 2.4vh;
+  font-size: clamp(36px, 4.6vw, 76px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.about-text {
+  max-width: 56ch;
+  margin: 3.4vh auto 0;
+  font-size: clamp(15px, 1.25vw, 21px);
+  line-height: 1.75;
+}
+
+/* Line by line: script.js splits the paragraph into its lines. Each
+   line starts faint and lights up as you scroll; the line that is
+   lighting up right now shows the red gradient. */
+.about-text .line {
+  display: block;
+  opacity: 0.16;
+  transition: opacity 0.2s linear, transform 0.5s var(--ease);
+}
+
+/* (the red gradient for .line.is-front is in section 11b) */
+
+
+/* ==============================================================
+   6b. TOOLS I USE
+   Icons glide sideways in an endless loop (script.js). The icon in
+   the middle grows a little and shows its name. Click an icon: it
+   pops like a Mac Dock icon and glows.
+   ============================================================== */
+.tools {
+  padding-top: 14vh;
+  text-align: center;
+}
+
+.tools-title {
+  margin-top: 1.4vh;
+  font-size: clamp(20px, 1.8vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* The window the icons move through; edges fade out */
+.tools-stage {
+  margin-top: 0;
+  padding: 10vh 0 11vh;  /* room for the icon to pop up without being cut off */
+  overflow: hidden;
+  /* ✏️ edge fade on PC: icons are fully bright only in the middle */
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 18%, rgba(0, 0, 0, 0.1) 27%, rgba(0, 0, 0, 0.45) 37%, #000 46%, #000 54%, rgba(0, 0, 0, 0.45) 63%, rgba(0, 0, 0, 0.1) 73%, transparent 82%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, transparent 18%, rgba(0, 0, 0, 0.1) 27%, rgba(0, 0, 0, 0.45) 37%, #000 46%, #000 54%, rgba(0, 0, 0, 0.45) 63%, rgba(0, 0, 0, 0.1) 73%, transparent 82%, transparent 100%);
+}
+
+/* Drag or swipe sideways; up/down still scrolls the page */
+.tools-stage {
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tools-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.tool-icon {
+  -webkit-user-drag: none;
+}
+
+.tools-track {
+  display: flex;
+  gap: 2.4vw;
+  width: max-content;
+  will-change: transform;
+}
+
+.tool {
+  position: relative;
+  flex: none;
+  width: clamp(84px, 8.6vw, 150px);
+  transform: scale(var(--s, 1));
+  transform-origin: center 45%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The tile holds the icon and its rotating coloured border */
+.tool-tile {
+  position: relative;
+  display: block;
+  border-radius: 22.5%;
+}
+
+.tool-icon {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 22.5%;
+  box-shadow: 0 1.4vh 3.4vh rgba(0, 0, 0, 0.45);
+  transition: filter 0.5s ease;
+}
+
+/* Thin border: soft white highlight fading into the app's own colour,
+   with a slow shimmer sliding along it (like the gradient text) */
+.tool-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.4%;
+  background: linear-gradient(135deg,
+              rgba(255, 255, 255, 0.32) 0%,
+              rgba(255, 255, 255, 0.05) 30%,
+              color-mix(in srgb, var(--brand) 80%, transparent) 50%,
+              rgba(255, 255, 255, 0.05) 70%,
+              rgba(255, 255, 255, 0.32) 100%);
+  background-size: 300% 300%;
+  /* show only the thin edge (the padding), not the middle */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: rim-shimmer var(--ring-speed) ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes rim-shimmer {
+  from { background-position: 0% 0%; }
+  to   { background-position: 100% 100%; }
+}
+
+/* Name under the icon: only visible for the one in the middle */
+.tool-name {
+  position: absolute;
+  top: calc(100% + 1.6vh);
+  left: 50%;
+  white-space: nowrap;
+  font-size: clamp(11px, 0.85vw, 14px);
+  font-weight: 500;
+  color: var(--muted);
+  opacity: 0;
+  transform: translate(-50%, 40%);
+  transition: opacity 0.35s ease, transform 0.45s var(--ease);
+}
+
+.tool.is-center .tool-name {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.tool:hover .tool-icon {
+  filter: drop-shadow(0 0 0.5em color-mix(in srgb, var(--brand) 45%, transparent));
+}
+
+/* Clicked: glows in the app's colour… */
+.tool.is-glowing .tool-icon {
+  filter:
+    drop-shadow(0 0 0.7em color-mix(in srgb, var(--brand) 75%, transparent))
+    drop-shadow(0 0 2.2em color-mix(in srgb, var(--brand) 45%, transparent));
+}
+
+/* …and pops up and settles, like a Mac Dock icon */
+.tool.is-popping .tool-tile {
+  animation: dock-pop 0.75s var(--ease);
+}
+
+@keyframes dock-pop {
+  0%   { transform: none; }
+  28%  { transform: translateY(-12%) scale(1.22); }
+  55%  { transform: translateY(-3%) scale(0.95); }
+  75%  { transform: translateY(-7%) scale(1.06); }
+  100% { transform: none; }
+}
+
+
+/* ==============================================================
+   7. SERVICES
+   ============================================================== */
+.services {
+  padding: 14vh var(--side-space) 0;
+  text-align: center;
+}
+
+.services-title {
+  margin-top: 1.4vh;
+  font-size: clamp(20px, 1.8vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.services-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 72%;
+  margin: 5vh auto 0;
+}
+
+/* Top line draws in from the centre */
+.services-list::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--line);
+  transform: scaleX(0);
+  transition: transform 1.4s var(--ease);
+}
+
+.services-list.is-visible::before {
+  transform: scaleX(1);
+}
+
+.service {
+  position: relative;
+  padding: 3.4vh 6% 0;
+  border-left: 1px solid var(--line);
+}
+
+.service:first-child {
+  border-left: 0;
+}
+
+.service-number {
+  display: inline-block;
+  font-size: clamp(10px, 0.75vw, 12px);
+  font-weight: 500;
+  color: var(--accent-2);
+  transition: transform 0.5s var(--ease);
+}
+
+.service-name {
+  margin-top: 1.2vh;
+  font-size: clamp(16px, 1.35vw, 22px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: color var(--hover-time), transform 0.5s var(--ease);
+}
+
+.service-text {
+  margin-top: 1vh;
+  font-size: clamp(12px, 0.92vw, 15px);
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.service:hover .service-name {
+  color: var(--accent-2);
+  transform: translateY(-6%);
+}
+
+.service:hover .service-number {
+  transform: translateY(-40%) scale(1.2);
+}
+
+
+/* ==============================================================
+   8. CONTACT
+   ============================================================== */
+.contact {
+  padding: 18vh var(--side-space) 0;
+  text-align: center;
+}
+
+.contact-text {
+  font-size: clamp(14px, 1.1vw, 18px);
+  color: var(--muted);
+}
+
+.contact-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1.6vh 4.5vw;
+  margin-top: 3.4vh;
+}
+
+.contact-link {
+  --brand: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  font-size: clamp(15px, 1.45vw, 23px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  /* pop-in on scroll (see section 11) + magnetic pull from script.js */
+  opacity: 0;
+  transform: translate(var(--pull-x, 0px), calc(var(--pull-y, 0px) + 60%)) scale(0.85);
+  transition:
+    opacity 0.8s var(--ease) var(--delay, 0s),
+    transform 0.8s var(--ease) var(--delay, 0s),
+    filter var(--hover-time);
+}
+
+.contact-links.is-visible .contact-link {
+  opacity: 1;
+  transform: translate(var(--pull-x, 0px), var(--pull-y, 0px));
+}
+
+/* Once visible, hover follows the mouse quickly (no stagger delay) */
+.contact-links.is-visible .contact-link:hover {
+  transition-delay: 0s;
+  transition-duration: 0.25s, 0.25s, var(--hover-time);
+}
+
+.contact-link svg {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  transition: transform 0.5s var(--ease);
+}
+
+/* GLOW on hover: the text and icon glow in the brand's own colour */
+.contact-link:hover {
+  filter:
+    drop-shadow(0 0 0.3em color-mix(in srgb, var(--brand) 80%, transparent))
+    drop-shadow(0 0 1em color-mix(in srgb, var(--brand) 55%, transparent));
+}
+
+.contact-link:hover svg {
+  transform: rotate(-10deg) scale(1.15);
+}
+
+/* ✏️ Brand colours (--brand also sets the glow colour) */
+.link-email     { --brand: #ea4335; color: #ea4335; }  /* Gmail red */
+.link-instagram { --brand: #dd2a7b; }                  /* Instagram pink */
+.link-discord   { --brand: #5865f2; color: #5865f2; }  /* Discord blurple */
+.link-twitter   { --brand: var(--twitter-color); color: var(--twitter-color); }
+.link-instagram span {                                 /* Instagram gradient text */
+  background: linear-gradient(45deg, #f58529, #dd2a7b 45%, #8134af 75%, #515bd4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Little "soon" tag next to Twitter (delete it in index.html when you add the link) */
+.soon {
+  font-style: normal;
+  font-size: 0.45em;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 0.3em 0.5em;
+  border-radius: 0.3em;
+}
+
+
+/* ==============================================================
+   9. FOOTER
+   ============================================================== */
+.footer {
+  padding: 9vh 0 0;
+  overflow: hidden;
+}
+
+.footer-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 var(--side-space) 1.5vh;
+  font-size: clamp(10px, 0.8vw, 13px);
+  color: var(--muted);
+}
+
+.back-to-top {
+  transition: color var(--hover-time);
+}
+
+.back-to-top:hover {
+  color: var(--accent);
+}
+
+/* The wrapper cuts the name off at the bottom and fades it out.
+   script.js sets its font-size so the letters touch both screen edges. */
+.footer-name-wrap {
+  font-size: 30vw; /* rough size until script.js fits it exactly */
+  height: var(--footer-name-visible);
+  padding-top: 0.08em; /* room for letters to lift on hover */
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+  -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 20%, transparent 100%);
+}
+
+.footer-name {
+  display: block;
+  width: max-content;
+  white-space: nowrap;
+  line-height: 0.77; /* ≈ height of a capital letter, so the letters start right at the top */
+  font-weight: var(--footer-name-weight);
+  letter-spacing: 0;
+}
+
+/* Heavy entrance: each letter climbs up from below, leaning, then lands */
+.footer-letter {
+  display: inline-block;
+  transform: translateY(105%) skewY(14deg) scaleY(1.25);
+  transform-origin: left bottom;
+  transition: transform 1.8s var(--ease-heavy);
+  transition-delay: calc(var(--i) * 0.11s);
+}
+
+.footer.is-visible .footer-letter {
+  transform: none;
+}
+
+/* Each letter (in the grey name and in the coloured light layers).
+   --lift is set by script.js so letters near the mouse rise. */
+.footer-glyph {
+  display: inline-block;
+  color: var(--footer-name-color);
+  transform: translateY(var(--lift, 0%));
+  transition: transform 0.6s var(--ease), color 0.4s;
+}
+
+/* The light: three coloured copies of the name, each seen only through
+   a soft oval window (the mask). script.js moves the windows around;
+   they overlap into one warping blue + white + red glow. */
+.footer-light {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  will-change: transform, opacity;
+  -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.55) 50%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.55) 50%, transparent 100%);
+}
+
+.footer-light .footer-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+.footer-name-wrap.is-lit .footer-light {
+  opacity: 1;
+}
+
+/* ✏️ The light's colours */
+.footer-light--blue .footer-glyph  { color: var(--accent-2); }
+.footer-light--white .footer-glyph { color: var(--footer-light); }
+.footer-light--red .footer-glyph   { color: var(--accent); }
+
+
+/* ==============================================================
+   10. VIDEO POPUP
+   ============================================================== */
+.popup {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 10, 10, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s;
+}
+
+.popup.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.popup-box {
+  width: 60%;
+  max-height: 94vh;
+  padding: 1.4%;
+  border-radius: 0.8vw;
+  background: #151516;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  color: #fff;
+  transform: scale(0.9) translateY(4%);
+  opacity: 0;
+  transition: transform 0.6s var(--ease), opacity 0.4s ease;
+}
+
+.popup.is-open .popup-box {
+  transform: none;
+  opacity: 1;
+}
+
+/* Vertical videos (reels) get a narrower popup */
+.popup-box.is-vertical {
+  width: 38vh; /* 9:16 video at 60vh tall + padding */
+  padding: 2vh;
+}
+
+.popup-box.is-vertical .popup-video {
+  max-height: 60vh;
+}
+
+.popup-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 4%;
+  margin-bottom: 2vh;
+}
+
+.popup-tag {
+  font-size: clamp(10px, 0.75vw, 12px);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.popup-title {
+  margin-top: 0.8vh;
+  font-size: clamp(17px, 1.6vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.popup-close {
+  flex: none;
+  width: clamp(30px, 2.3vw, 38px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-size: clamp(12px, 1vw, 15px);
+  transition: background-color var(--hover-time), transform var(--hover-time) var(--ease);
+}
+
+.popup-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: rotate(90deg);
+}
+
+.popup-video {
+  width: 100%;
+  max-height: 68vh;
+  border-radius: 0.4vw;
+  background: #000;
+}
+
+/* YouTube player area: 16:9, or 9:16 for shorts / reels */
+.popup-youtube {
+  display: none;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 68vh;
+  border-radius: 0.4vw;
+  overflow: hidden;
+  background: #000;
+}
+
+.popup-youtube iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.popup-box.is-youtube .popup-youtube { display: block; }
+.popup-box.is-youtube .popup-video   { display: none; }
+
+.popup-box.is-vertical .popup-youtube {
+  aspect-ratio: 9 / 16;
+  max-height: 60vh;
+}
+
+.popup-error {
+  display: none;
+  padding: 18% 6%;
+  border-radius: 0.4vw;
+  background: #262628;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: clamp(12px, 0.95vw, 15px);
+}
+
+.popup-box.has-error .popup-video,
+.popup-box.has-error .popup-youtube { display: none; }
+.popup-box.has-error .popup-error { display: block; }
+
+.popup-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 5%;
+  margin-top: 2.2vh;
+  font-size: clamp(12px, 0.92vw, 15px);
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.popup-details {
+  display: flex;
+  gap: 1.6vw;
+  flex: none;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.popup-box.is-vertical .popup-info {
+  flex-direction: column;
+  gap: 1vh;
+}
+
+
+/* ==============================================================
+   11. SCROLL ANIMATIONS
+   script.js adds "is-visible" when something scrolls into view and
+   removes it when it leaves, so everything animates again every
+   time you scroll back to it.
+   ============================================================== */
+
+/* General fade-up */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(4vh);
+  transition: opacity var(--reveal-time) var(--ease), transform var(--reveal-time) var(--ease);
+  transition-delay: var(--delay, 0s);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Labels: letters spread out as they fade in */
+.label[data-reveal] {
+  letter-spacing: 0.6em;
+  transition-property: opacity, transform, letter-spacing;
+}
+
+.label[data-reveal].is-visible {
+  letter-spacing: 0.18em;
+}
+
+/* Headings: each word slides up from behind a line
+   (script.js wraps words when the element has data-split) */
+[data-split][data-reveal] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-split] .word-box {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+}
+
+[data-split] .word {
+  display: inline-block;
+  transform: translateY(110%) rotate(4deg);
+  transform-origin: left bottom;
+  transition: transform 1.1s var(--ease);
+  transition-delay: calc(var(--delay, 0s) + var(--w) * 0.07s);
+}
+
+[data-split].is-visible .word,
+.is-visible [data-split] .word {
+  transform: none;
+}
+
+/* Contact row: the row itself stays put, each link pops in (section 8) */
+.contact-links[data-reveal] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Cards: rise up, and the thumbnail is uncovered from the bottom */
+.card {
+  opacity: 0;
+  transform: translateY(6vh) scale(0.96);
+  transition: opacity 0.9s var(--ease), transform 1.1s var(--ease);
+  transition-delay: var(--delay, 0s);
+}
+
+.card .card-thumb {
+  clip-path: inset(100% 0 0 0 round var(--corner));
+  transition: clip-path 1.2s var(--ease), transform 0.5s var(--ease);
+  transition-delay: var(--delay, 0s), 0s;
+}
+
+.card .card-thumb img {
+  transform: scale(1.25);
+}
+
+.card.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.card.is-visible .card-thumb {
+  clip-path: inset(0 0 0 0 round var(--corner));
+}
+
+.card.is-visible .card-thumb img {
+  transform: scale(1);
+  transition: transform 1.4s var(--ease) var(--delay, 0s);
+}
+
+.card.is-visible:hover .card-thumb img,
+.card.is-visible:focus-visible .card-thumb img {
+  transform: scale(1.06);
+  transition: transform 0.8s var(--ease);
+}
+
+/* Filter switch: cards shrink away, then come back */
+.card.is-fading,
+.card.is-visible.is-fading {
+  opacity: 0;
+  transform: scale(0.9);
+  transition-delay: 0s;
+  transition-duration: 0.3s;
+}
+
+/* Services: one after another */
+.service[data-reveal] {
+  transform: translateY(6vh);
+}
+
+
+/* ==============================================================
+   11b. GRADIENT TEXT
+   Coloured text uses a light → medium gradient (blue) or light →
+   deep red. The glows use drop-shadow because a text-shadow would
+   cover the gradient.
+   ============================================================== */
+/* Blue: navbar glow, section labels, service numbers, video titles on
+   hover / while open, service names on hover */
+.label,
+.service-number,
+.nav-links a.is-current,
+.card:hover .card-title,
+.card:focus-visible .card-title,
+.card.is-active .card-title,
+.service:hover .service-name {
+  background: var(--grad-blue);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Red: active filter, the About line lighting up, the popup label */
+.filter.is-active,
+.popup-tag,
+.about-text .line.is-front {
+  background: var(--grad-red);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Every gradient text slowly slides its colours sideways, forever */
+.label,
+.nav-links a.is-current,
+.filter.is-active,
+.service-number,
+.card:hover .card-title,
+.card:focus-visible .card-title,
+.card.is-active .card-title,
+.service:hover .service-name,
+.popup-tag,
+.about-text .line.is-front {
+  background-size: 200% 100%;
+  animation: gradient-slide var(--grad-speed) linear infinite;
+}
+
+@keyframes gradient-slide {
+  from { background-position: 0% 0; }
+  to   { background-position: -200% 0; }
+}
+
+.nav-links a.is-current {
+  text-shadow: none;
+  filter: drop-shadow(0 0 0.35em var(--glow-blue)) drop-shadow(0 0 0.9em var(--glow-blue));
+}
+
+.filter.is-active {
+  text-shadow: none;
+  filter: drop-shadow(0 0 0.35em var(--glow-red)) drop-shadow(0 0 0.9em var(--glow-red));
+}
+
+
+/* ==============================================================
+   12. PHONE & TABLET LAYOUT
+   ============================================================== */
+
+/* Tablet */
+@media (max-width: 1024px) {
+  :root {
+    --board-columns: 2;
+    --board-gap: 3%;
+    --corner: 1vw;
+  }
+
+  .services-list {
+    max-width: 90%;
+  }
+
+  .popup-box {
+    width: 80%;
+  }
+}
+
+/* Phone */
+@media (max-width: 700px) {
+  :root {
+    --side-space: 5%;
+    --corner: 1.6vw;
+  }
+
+  .nav {
+    top: 1.2vh;
+    left: 3%;
+    width: 94%;
+    padding: 0.35vh 5% 0.35vh 1.2%;
+  }
+
+  .nav-links { gap: 5vw; }
+  .nav-links a { font-size: 12px; }
+
+  .logo {
+    width: 26px;
+  }
+
+  .theme-toggle {
+    right: 4%;
+    bottom: 2.5vh;
+  }
+
+  .hero {
+    aspect-ratio: 16 / 9; /* same rectangle shape as on laptop */
+  }
+
+  .work {
+    padding-top: 9vh;
+  }
+
+  .work-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .filters {
+    gap: 6vw;
+  }
+
+  .card-meta {
+    flex-direction: column;
+    gap: 0.4vh;
+  }
+
+  .about,
+  .services {
+    padding-left: 6%;
+    padding-right: 6%;
+  }
+
+  .about { padding-top: 8vh; }
+  .services { padding-top: 10vh; }
+
+  .services-list {
+    grid-template-columns: 1fr;
+    max-width: 100%;
+  }
+
+  .tools {
+    padding-top: 10vh;
+  }
+
+  .tools-track {
+    gap: 4.5vw;
+  }
+
+  .tool {
+    width: 15vw;
+  }
+
+  .tools-stage {
+    padding: 7vh 0 8vh;
+    /* ✏️ edge fade on phones */
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 12%, rgba(0, 0, 0, 0.12) 22%, rgba(0, 0, 0, 0.5) 33%, #000 44%, #000 56%, rgba(0, 0, 0, 0.5) 67%, rgba(0, 0, 0, 0.12) 78%, transparent 88%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, transparent 12%, rgba(0, 0, 0, 0.12) 22%, rgba(0, 0, 0, 0.5) 33%, #000 44%, #000 56%, rgba(0, 0, 0, 0.5) 67%, rgba(0, 0, 0, 0.12) 78%, transparent 88%, transparent 100%);
+  }
+
+  .beat-grid,
+  .beat-row {
+    gap: 2.6vw;
+  }
+
+  .beat-row {
+    padding: 0 1.3vw;
+  }
+
+  .beat-cell {
+    border-radius: 1.2vw;
+  }
+
+  .service {
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 2.6vh 0;
+  }
+
+  .contact {
+    padding-top: 12vh;
+  }
+
+  .contact-links {
+    gap: 2.4vh 7vw;
+  }
+
+  .popup-box {
+    width: 92%;
+    padding: 4%;
+    border-radius: 3vw;
+  }
+
+  .popup-box.is-vertical {
+    width: 80%;
+    padding: 4%;
+  }
+
+  .popup-info {
+    flex-direction: column;
+    gap: 1.4vh;
+  }
+}
+
+
+/* ==============================================================
+   13. REDUCED MOTION
+   If a visitor's device asks for less motion, switch it all off.
+   ============================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* ===== LOOPING CLIPS ===== */
+.clips {
+  padding: 2vh var(--side-space) 4vh;
+}
+
+.clips-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* clips per row on PC */
+  gap: 1.6vw;
+}
+
+.clip {
+  aspect-ratio: 16 / 9;
+}
+
+/* waiting below the screen */
+.clip-inner {
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--corner);
+  background: var(--thumb-bg);
+  opacity: 0;
+  transform: translateY(9vh) scale(0.86);
+  clip-path: inset(100% 0 0 0 round var(--corner));
+  transition: opacity 0.7s var(--ease), transform 1.1s var(--ease), clip-path 1.1s var(--ease);
+  transition-delay: var(--delay, 0s);
+}
+
+.clip video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.3);
+  transition: transform 1.5s var(--ease) var(--delay, 0s);
+}
+
+/* IN animation */
+.clip.is-in .clip-inner {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 0 0 round var(--corner));
+}
+
+.clip.is-in video {
+  transform: none;
+}
+
+/* OUT animation */
+.clip.is-past .clip-inner {
+  opacity: 0;
+  transform: translateY(-5vh) scale(0.86);
+  clip-path: inset(0 0 100% 0 round var(--corner));
+}
+
+@media (max-width: 700px) {
+  .clips-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* clips per row on phone */
+    gap: 3vw;
+  }
+}
+
+/* ===== RESUME BUTTON ===== */
+.resume {
+  margin-top: 5vh;
+}
+
+.resume-button {
+  display: inline-block;
+  padding: 0.85em 1.7em;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: clamp(13px, 1vw, 16px);
+  font-weight: 500;
+  transition: border-color var(--hover-time), box-shadow var(--hover-time), transform var(--hover-time) var(--ease);
+}
+
+.resume-button:hover,
+.resume-button:focus-visible {
+  outline: none;
+  border-color: var(--accent-2);
+  box-shadow: 0 0 1.6em var(--glow-blue);
+  transform: translateY(-6%);
+}
